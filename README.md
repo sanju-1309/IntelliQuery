@@ -1,6 +1,6 @@
-# IntelliQuery (Voxalize)
+# IntelliQuery 
 
-Voxalize (IntelliQuery) is a voice-driven conversational analytics platform. Ask a question in plain English - typed or spoken - about a **MySQL / PostgreSQL database** or an uploaded **CSV / Excel file** and get back a result table, the generated query (so you can check it), and optional charts. A FastAPI backend routes each question to a SQL or Pandas agent, uses Groq-hosted LLMs to generate and validate the query, runs only read-only operations, and keeps a chat history per user.
+IntelliQuery is a voice-driven conversational analytics platform. Ask a question in plain English - typed or spoken - about a **MySQL / PostgreSQL database** or an uploaded **CSV / Excel file** and get back a result table, the generated query (so you can check it), and optional charts. A FastAPI backend routes each question to a SQL or Pandas agent, uses Groq-hosted LLMs to generate and validate the query, runs only read-only operations, and keeps a chat history per user.
 
 ## Features
 
