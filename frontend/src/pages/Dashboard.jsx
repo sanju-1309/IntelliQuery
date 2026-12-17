@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Card from "../components/Card";
 import Button from "../components/Button";
-import { datasourceAPI, aiAPI, formatApiError } from "../utils/api";
+import { datasourceAPI, aiAPI } from "../utils/api";
 
 const typeRouteMap = {
   mysql: "sql",

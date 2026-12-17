@@ -22,8 +22,11 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       // Clear local storage and reload to login
       localStorage.removeItem("user");
-      // Only redirect if not already on a public auth page
+      // Only redirect if not already on a public auth page. "/auth/me" is just the
+      // "am I logged in?" check, so a 401 there must not push visitors off Home
+      // (protected pages are already guarded by ProtectedRoute).
       if (
+        error.config?.url !== "/auth/me" &&
         !window.location.pathname.match(
           /^\/(login|register|forgot-password|reset-password)\/?$/,
         )
@@ -108,7 +111,7 @@ export function formatApiError(payload) {
         return JSON.stringify(d);
       });
       return msgs.join(" | ");
-    } catch (e) {
+    } catch {
       return JSON.stringify(detail);
     }
   }
@@ -118,7 +121,7 @@ export function formatApiError(payload) {
     if (detail.msg) return detail.msg;
     try {
       return JSON.stringify(detail);
-    } catch (e) {
+    } catch {
       return String(detail);
     }
   }

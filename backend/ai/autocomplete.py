@@ -8,6 +8,7 @@ import asyncio
 from typing import List, Dict, Any, Optional
 from functools import lru_cache
 import json
+import re
 
 from ai.llm.groq import get_groq_completion, get_groq_client
 from datasources.store import get_datasource_by_id
@@ -71,15 +72,16 @@ class QueryAutocomplete:
                 limit
             )
             
-            # Cache results
-            self.suggestion_cache[cache_key] = suggestions
+            # Cache results (an empty list is not cached, so it can be tried again)
+            if suggestions:
+                self.suggestion_cache[cache_key] = suggestions
             
             # Cleanup old cache entries (simple LRU)
             if len(self.suggestion_cache) > 1000:
                 # Remove oldest 200 entries
                 keys_to_remove = list(self.suggestion_cache.keys())[:200]
                 for key in keys_to_remove:
-                    del self.suggestion_cache[key]
+                    self.suggestion_cache.pop(key, None)
             
             return suggestions[:limit]
             
@@ -181,44 +183,26 @@ Your {limit} suggestions:"""
             if not client:
                 return self._get_fallback_suggestions(partial_query)
             
-            # Fast, low-temperature completion
+            # A small, fast model with its own daily limit, so typing does not use up
+            # the requests of the model that writes the queries.
             completion = client.chat.completions.create(
-                model="openai/gpt-oss-120b",  # Fastest Groq model
+                model="openai/gpt-oss-20b",
                 messages=[
                     {"role": "user", "content": prompt}
                 ],
                 temperature=0.3,
-                max_completion_tokens=200,  # Keep it short
+                # Reasoning tokens count towards this limit; 200 left no room for the answer
+                max_completion_tokens=1024,
+                reasoning_effort="low",
                 top_p=0.9,
                 stream=False
             )
             
             if completion.choices and len(completion.choices) > 0:
-                response_text = completion.choices[0].message.content.strip()
+                response_text = (completion.choices[0].message.content or "").strip()
                 
-                # Parse JSON array
-                try:
-                    # Extract JSON array
-                    if "```" in response_text:
-                        response_text = response_text.split("```")[1]
-                        if response_text.startswith("json"):
-                            response_text = response_text[4:]
-                    
-                    suggestions = json.loads(response_text.strip())
-                    
-                    if isinstance(suggestions, list):
-                        # Clean and validate suggestions
-                        clean_suggestions = []
-                        for s in suggestions:
-                            if isinstance(s, str) and len(s.strip()) > 0:
-                                clean_suggestions.append(s.strip())
-                        
-                        return clean_suggestions[:limit]
-                    
-                except json.JSONDecodeError:
-                    # Try line-by-line parsing
-                    lines = [l.strip(' "[],-') for l in response_text.split('\n')]
-                    suggestions = [l for l in lines if len(l) > 5 and not l.startswith('[')]
+                suggestions = self._parse_suggestions(response_text)
+                if suggestions:
                     return suggestions[:limit]
             
             return self._get_fallback_suggestions(partial_query)
@@ -226,6 +210,24 @@ Your {limit} suggestions:"""
         except Exception as e:
             logger.error(f"Groq suggestion error: {e}")
             return self._get_fallback_suggestions(partial_query)
+    
+    @staticmethod
+    def _parse_suggestions(text: str) -> List[str]:
+        """
+        Read the suggestions from the model's reply. A reply that was cut off is
+        not valid JSON, so fall back to picking out each complete "quoted" item.
+        Never returns the raw reply as one long suggestion.
+        """
+        start, end = text.find("["), text.rfind("]")
+        items = None
+        if start != -1 and end > start:
+            try:
+                items = json.loads(text[start:end + 1])
+            except json.JSONDecodeError:
+                pass
+        if not isinstance(items, list):
+            items = re.findall(r'"((?:[^"\\\n]|\\.){3,})"', text)
+        return [s.strip() for s in items if isinstance(s, str) and s.strip()]
     
     def _get_starter_suggestions(self, datasource_id: str) -> List[str]:
         """Get starter suggestions when query is empty or too short."""
@@ -304,12 +306,11 @@ Your {limit} suggestions:"""
         """Clear suggestion cache for a datasource or all."""
         if datasource_id:
             # Clear specific datasource
-            keys_to_remove = [k for k in self.suggestion_cache.keys() if k.startswith(f"{datasource_id}:")]
+            keys_to_remove = [k for k in list(self.suggestion_cache) if k.startswith(f"{datasource_id}:")]
             for key in keys_to_remove:
-                del self.suggestion_cache[key]
+                self.suggestion_cache.pop(key, None)
             
-            if datasource_id in self.schema_cache:
-                del self.schema_cache[datasource_id]
+            self.schema_cache.pop(datasource_id, None)
         else:
             # Clear all
             self.suggestion_cache.clear()

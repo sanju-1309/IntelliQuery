@@ -317,13 +317,15 @@ async def validate_query_with_llm(
 ) -> dict:
     """
     Use an LLM as a secondary validator to check if the generated query correctly answers the user's natural language query.
-    Returns: {"is_valid": bool, "confidence": float, "feedback": str}
+    Returns: {"is_valid": bool, "confidence": float | None, "feedback": str}
+    confidence is None when the check could not run, so the UI shows no score.
     """
     client = get_groq_client()
     if not client:
-        return {"is_valid": True, "confidence": 1.0, "feedback": ""}
+        return {"is_valid": True, "confidence": None, "feedback": ""}
 
-    validator_model = "llama-3.3-70b-versatile"  # Use a stronger model for validation
+    # A different model from the generator, with its own free-tier rate limit.
+    validator_model = "openai/gpt-oss-20b"
 
     # The SQL schema context lists names and types only, so stored text values (and their
     # capitalisation) are unknown; a case-sensitive text filter can silently match nothing.
@@ -369,7 +371,10 @@ Validate the query and return ONLY the JSON representation:"""
                 {"role": "user", "content": user_message}
             ],
             temperature=0.0,
-            max_completion_tokens=500,
+            # Reasoning tokens count towards this limit, so leave room for the answer.
+            max_completion_tokens=2048,
+            reasoning_effort="low",
+            response_format={"type": "json_object"},
             top_p=1.0,
             stream=False
         )
@@ -390,6 +395,6 @@ Validate the query and return ONLY the JSON representation:"""
     except Exception as e:
         logger.warning(f"LLM validation failed, skipping validator check: {e}")
 
-    # Fallback if the validation fails
-    return {"is_valid": True, "confidence": 1.0, "feedback": ""}
+    # Fallback if the validation fails: let the query through, but claim no score
+    return {"is_valid": True, "confidence": None, "feedback": ""}
 

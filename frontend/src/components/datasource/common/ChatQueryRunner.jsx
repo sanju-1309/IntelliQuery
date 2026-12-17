@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { aiAPI, formatApiError } from "../../../utils/api";
 import VisualizationPanel from "./VisualizationPanel";
 import ExportActions from "./ExportActions";
@@ -28,10 +28,12 @@ function PaginatedTable({ results }) {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
 
-  // Reset to page 1 when results change
-  useEffect(() => {
+  // Reset to page 1 when results change (adjusted during render, no extra effect)
+  const [shownResults, setShownResults] = useState(results);
+  if (shownResults !== results) {
+    setShownResults(results);
     setCurrentPage(1);
-  }, [results]);
+  }
 
   return (
     <div className="border border-gray-700 rounded-lg mt-2">
@@ -131,7 +133,6 @@ export default function ChatQueryRunner({
   const [inputValue, setInputValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [chartDataMap, setChartDataMap] = useState({});
   const currentSessionRef = useRef(sessionId || null);
   const messagesEndRef = useRef(null);
@@ -187,7 +188,7 @@ export default function ChatQueryRunner({
 
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [inputValue, loading]);
+  }); // re-attached after every render so it always sees the latest state
 
   // Fetch autocomplete suggestions
   const fetchSuggestions = async (text) => {
@@ -197,7 +198,6 @@ export default function ChatQueryRunner({
     }
 
     try {
-      setLoadingSuggestions(true);
       const res = await aiAPI.autocomplete({
         partial_query: text,
         datasource_id: datasourceId,
@@ -212,8 +212,6 @@ export default function ChatQueryRunner({
     } catch (err) {
       console.error("Autocomplete error:", err);
       setSuggestions([]);
-    } finally {
-      setLoadingSuggestions(false);
     }
   };
 
@@ -245,7 +243,8 @@ export default function ChatQueryRunner({
     const userMessage = inputValue.trim();
     if (!userMessage || loading) return;
 
-    // Clear suggestions and input
+    // Clear suggestions and input, and cancel a suggestion request still waiting to start
+    clearTimeout(debounceTimerRef.current);
     setSuggestions([]);
 
     // Add user message immediately
@@ -421,7 +420,7 @@ export default function ChatQueryRunner({
                     {/* Metadata */}
                     <div className="flex flex-wrap gap-3 text-xs text-gray-500">
                       <span className="flex items-center space-x-1">
-                        <span>✓</span>
+                        <span>{message.response.success ? "✓" : "✗"}</span>
                         <span>
                           {message.response.success ? "Success" : "Failed"}
                         </span>

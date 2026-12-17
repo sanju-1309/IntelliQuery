@@ -33,7 +33,7 @@ More diagrams (all generated from the current code):
 - **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios (cookie credentials), Plotly.js / react-plotly.js.
 - **Backend:** FastAPI + Uvicorn, Pydantic, Starlette middleware (CORS and JWT cookie authentication).
 - **Data:** MongoDB (PyMongo) for users, reset tokens, datasources and chat history; SQLAlchemy with PyMySQL / psycopg2 for the user's SQL databases; Pandas + openpyxl for CSV / Excel files.
-- **AI:** Groq SDK - `openai/gpt-oss-120b` (generation, relevance check, refinement, chart suggestions, autocomplete), `llama-3.3-70b-versatile` (query validation), `whisper-large-v3` (speech-to-text).
+- **AI:** Groq SDK - `openai/gpt-oss-120b` (generation, relevance check, refinement, chart suggestions, autocomplete), `openai/gpt-oss-20b` (query validation), `whisper-large-v3` (speech-to-text).
 - **Charts and export:** Plotly (Express and Graph Objects), Kaleido (chart images for e-mail), smtplib.
 - **Security:** Passlib (PBKDF2-SHA256), PyJWT, cryptography (Fernet).
 

@@ -1,4 +1,5 @@
 from typing import Dict, Any, List, Optional
+import asyncio
 import io
 import logging
 from fastapi import APIRouter, HTTPException, Depends, status, Query, UploadFile, File
@@ -34,6 +35,14 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 logger = logging.getLogger(__name__)
 
 
+async def _in_thread(func, *args, **kwargs):
+    """
+    Run an async pipeline in a worker thread. The Groq, database and Pandas calls
+    inside it are blocking, and would otherwise make every other request wait.
+    """
+    return await asyncio.to_thread(lambda: asyncio.run(func(*args, **kwargs)))
+
+
 @router.post("/query", response_model=QueryResponse)
 async def execute_query(
     request: QueryRequest,
@@ -53,7 +62,8 @@ async def execute_query(
     # Resolve or create session
     session_id = request.session_id or create_session_id()
 
-    response = await ai_router.route_query(
+    response = await _in_thread(
+        ai_router.route_query,
         natural_query=request.query,
         datasource_id=request.datasource_id,
         user_id=str(user["id"])
@@ -105,7 +115,8 @@ async def get_datasource_schema(
     - For SQL: List of tables with columns
     - For Pandas: DataFrame columns and stats
     """
-    schema_info = await ai_router.get_schema_info(
+    schema_info = await _in_thread(
+        ai_router.get_schema_info,
         datasource_id=datasource_id,
         user_id=str(user["id"])
     )
@@ -155,7 +166,8 @@ async def suggest_visualizations(
     - Data insights and summary
     """
     try:
-        suggestions = await visualization_agent.suggest_visualizations(
+        suggestions = await _in_thread(
+            visualization_agent.suggest_visualizations,
             results=request.results,
             query_context=request.query_context
         )
@@ -197,7 +209,8 @@ async def generate_visualization(
     Returns Plotly JSON that can be rendered using Plotly.js or plotly-react
     """
     try:
-        chart = await visualization_agent.generate_visualization(
+        chart = await _in_thread(
+            visualization_agent.generate_visualization,
             results=request.results,
             chart_type=request.chart_type,
             x_axis=request.x_axis,
@@ -258,7 +271,8 @@ async def query_autocomplete(
         limit = min(request.limit or 5, 10)  # Max 10 suggestions
         
         # Get suggestions
-        suggestions = await autocomplete.get_suggestions(
+        suggestions = await _in_thread(
+            autocomplete.get_suggestions,
             partial_query=request.partial_query,
             datasource_id=request.datasource_id,
             user_id=str(user["id"]),
@@ -434,7 +448,8 @@ async def speech_to_text(
     try:
         from ai.speech import transcribe_audio
 
-        text = await transcribe_audio(
+        text = await _in_thread(
+            transcribe_audio,
             file_bytes=audio_bytes,
             filename=file.filename or "audio.webm",
         )
@@ -498,7 +513,7 @@ async def export_csv(
 
 
 @router.post("/export/email", response_model=EmailResultsResponse)
-async def email_results(
+def email_results(
     request: EmailResultsRequest,
     user: dict = Depends(require_user),
 ) -> EmailResultsResponse:

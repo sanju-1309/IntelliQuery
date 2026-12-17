@@ -3,7 +3,6 @@ import shutil
 from typing import List
 from fastapi import APIRouter, HTTPException, UploadFile, File, status, Depends
 from sqlalchemy import create_engine, text
-import pandas as pd
 
 from auth.dependencies import require_user
 from datasources.schemas import (
@@ -12,6 +11,8 @@ from datasources.schemas import (
     SQLType
 )
 from datasources.store import save_datasource, list_datasources, delete_datasource
+from utils.sql import build_sql_url
+from utils.tabular import ALLOWED_EXTENSIONS, read_table
 
 router = APIRouter(prefix="/datasources", tags=["datasources"])
 
@@ -30,11 +31,10 @@ def connect_sql(payload: SQLConnectionRequest, user: dict = Depends(require_user
     """
     Connect to a SQL database (MySQL or PostgreSQL).
     """
-    db_url = ""
-    if payload.type == SQLType.MYSQL:
-        db_url = f"mysql+pymysql://{payload.username}:{payload.password}@{payload.host}:{payload.port}/{payload.database}"
-    elif payload.type == SQLType.POSTGRESQL:
-        db_url = f"postgresql+psycopg2://{payload.username}:{payload.password}@{payload.host}:{payload.port}/{payload.database}"
+    db_url = build_sql_url(
+        payload.type.value, username=payload.username, password=payload.password,
+        host=payload.host, port=payload.port, database=payload.database,
+    )
     
     try:
         engine = create_engine(db_url)
@@ -58,11 +58,13 @@ def connect_sql(payload: SQLConnectionRequest, user: dict = Depends(require_user
         )
 
 @router.post("/pandas/upload", response_model=DataSourceResponse)
-async def upload_pandas(file: UploadFile = File(...), user: dict = Depends(require_user)):
+def upload_pandas(file: UploadFile = File(...), user: dict = Depends(require_user)):
     """
     Upload a CSV or Excel file for Pandas analysis.
     """
-    if not file.filename.endswith(('.csv', '.xlsx', '.xls')):
+    # Keep only the file name: "../x.csv" must not reach outside the user's folder.
+    filename = os.path.basename((file.filename or "").replace("\\", "/"))
+    if not filename.lower().endswith(ALLOWED_EXTENSIONS):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid file format. Please upload a CSV or Excel file."
@@ -71,21 +73,18 @@ async def upload_pandas(file: UploadFile = File(...), user: dict = Depends(requi
     # Use user ID in filename to avoid collisions or organize folders
     user_upload_dir = os.path.join(UPLOAD_DIR, str(user["id"]))
     os.makedirs(user_upload_dir, exist_ok=True)
-    file_path = os.path.join(user_upload_dir, file.filename)
+    file_path = os.path.join(user_upload_dir, filename)
     
     try:
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
             
         # Verify if it can be read by pandas
-        if file.filename.endswith('.csv'):
-            df = pd.read_csv(file_path)
-        else:
-            df = pd.read_excel(file_path)
+        df = read_table(file_path)
             
         # Save datasource details
         details = {
-            "filename": file.filename,
+            "filename": filename,
             "path": file_path,
             "rows": len(df),
             "columns": list(df.columns)

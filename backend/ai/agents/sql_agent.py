@@ -1,12 +1,17 @@
 import re
+from datetime import timedelta
+from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
+from uuid import UUID
 import logging
 
 from sqlalchemy import create_engine, text, inspect
+from sqlalchemy.engine import URL
 from sqlalchemy.exc import SQLAlchemyError
 
 from ai.agents.base import BaseAgent
 from datasources.store import decrypt_password
+from utils.sql import build_sql_url
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +29,7 @@ FORBIDDEN_SQL_KEYWORDS = [
     r'\bEXEC\b',
     r'\bEXECUTE\b',
     r'\bMERGE\b',
-    r'\bREPLACE\b',
+    r'\bREPLACE\b(?!\s*\()',  # the REPLACE() text function is read-only
     r'\bCALL\b',
 ]
 
@@ -38,7 +43,7 @@ class SQLAgent(BaseAgent):
     def __init__(self):
         super().__init__("sql")
     
-    def _build_connection_url(self, datasource: Dict[str, Any]) -> str:
+    def _build_connection_url(self, datasource: Dict[str, Any]) -> URL:
         """Build SQLAlchemy connection URL from datasource details."""
         details = datasource.get("details", {})
         db_type = datasource.get("type", "mysql")
@@ -49,10 +54,10 @@ class SQLAgent(BaseAgent):
         password = details.get("password", "")
         database = details.get("database", "")
         
-        if db_type == "mysql":
-            return f"mysql+pymysql://{username}:{password}@{host}:{port}/{database}"
-        else:  # PostgreSQL
-            return f"postgresql+psycopg2://{username}:{password}@{host}:{port}/{database}"
+        return build_sql_url(
+            db_type, username=username, password=password,
+            host=host, port=port, database=database,
+        )
     
     async def get_schema_context(self, datasource: Dict[str, Any]) -> str:
         """
@@ -105,7 +110,7 @@ class SQLAgent(BaseAgent):
         # Check for forbidden keywords
         for pattern in FORBIDDEN_SQL_KEYWORDS:
             if re.search(pattern, query_upper):
-                keyword = pattern.replace(r'\b', '').strip()
+                keyword = pattern.split(r'\b')[1]
                 return False, f"Forbidden keyword detected: {keyword}"
         
         # Check for semicolon followed by another statement (SQL injection prevention)
@@ -176,7 +181,18 @@ class SQLAgent(BaseAgent):
                             row[key] = value.isoformat()
                         elif isinstance(value, bytes):
                             row[key] = value.decode('utf-8', errors='ignore')
-                
+                        elif isinstance(value, Decimal):
+                            # SUM / AVG return Decimal, which MongoDB cannot store and
+                            # JSON sends as text (breaking charts), so send real numbers.
+                            if not value.is_finite():
+                                row[key] = None
+                            elif value == value.to_integral_value() and abs(value) < 2**63:
+                                row[key] = int(value)
+                            else:
+                                row[key] = float(value)
+                        elif isinstance(value, (timedelta, UUID)):
+                            row[key] = str(value)
+
             engine.dispose()
             
             return True, {

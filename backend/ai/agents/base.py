@@ -84,25 +84,24 @@ Pandas Code:"""
         }
         return prompts.get(self.agent_type, prompts["sql"])
     
-    async def generate_query(self, natural_query: str, datasource: Dict[str, Any]) -> Tuple[Optional[str], str, float]:
+    async def generate_query(self, natural_query: str, datasource: Dict[str, Any]) -> Tuple[Optional[str], str, Optional[float], bool]:
         """
         Generate a query from natural language using Groq LLM.
         Iteratively refines the query up to MAX_REFINEMENT_ITERATIONS times
         if validation fails.
         
         Returns:
-            Tuple of (generated_query, llm_used, confidence_score)
+            Tuple of (generated_query, llm_used, confidence_score, accepted)
         """
         schema_context = await self.get_schema_context(datasource)
         
         result = await generate_with_groq(natural_query, self.agent_type, schema_context)
         if not result:
-            return None, "none", 0.0
+            return None, "none", 0.0, False
         
         self.llm_used = "groq"
         generated = self._clean_generated_query(result)
-        current_confidence = 1.0
-        
+
         # Iterative refinement: validate and refine up to N times
         for iteration in range(MAX_REFINEMENT_ITERATIONS):
             is_valid, validation_error = self.validate_readonly(generated)
@@ -136,15 +135,19 @@ Pandas Code:"""
             confidence = llm_validation.get("confidence", 1.0)
             llm_feedback = llm_validation.get("feedback", "")
             
-            if is_llm_valid and confidence >= 0.8:
+            # confidence is None when the validator could not run
+            if is_llm_valid and (confidence is None or confidence >= 0.8):
                 logger.info(f"Query validated successfully by LLM Validator on iteration {iteration + 1} (Confidence: {confidence})")
-                return generated, "groq", confidence
+                return generated, "groq", confidence, True
             
             logger.warning(
                 f"LLM Validation rejected query on iteration {iteration + 1}. "
                 f"Valid: {is_llm_valid}, Confidence: {confidence}. Feedback: {llm_feedback}. "
                 f"Refining query again..."
             )
+            
+            if iteration == MAX_REFINEMENT_ITERATIONS - 1:
+                break  # no check left, so do not spend a request on another rewrite
             
             refinement_feedback = (
                 f"The generated query failed semantic validation (confidence: {confidence}). "
@@ -162,11 +165,10 @@ Pandas Code:"""
                 logger.error("LLM refinement returned nothing, stopping iterations")
                 break
             generated = self._clean_generated_query(refined)
-            current_confidence = confidence
-        
-        # Return the last generated query even if validation still fails.
-        # The caller (process) will run its own validation check.
-        return generated, "groq", current_confidence
+
+        # Not accepted: hand the last query back so it can be shown, but it must
+        # not be run. No score, because the validator never accepted it.
+        return generated, "groq", None, False
     
     def _clean_generated_query(self, query: str) -> str:
         """Clean up the generated query by removing markdown code blocks etc."""
@@ -203,7 +205,7 @@ Pandas Code:"""
             }
 
         # Generate query (with iterative validation refinement)
-        generated_query, llm_used, confidence_score = await self.generate_query(natural_query, datasource)
+        generated_query, llm_used, confidence_score, accepted = await self.generate_query(natural_query, datasource)
         
         if not generated_query:
             return {
@@ -221,6 +223,20 @@ Pandas Code:"""
                 "generated_query": generated_query,
                 "normal_form": self.classify_normal_form(generated_query),
                 "error": f"Query validation failed: {validation_error}",
+                "llm_used": llm_used,
+                "confidence": confidence_score
+            }
+        
+        # The second model never accepted a query: do not run it
+        if not accepted:
+            return {
+                "success": False,
+                "generated_query": generated_query,
+                "normal_form": self.classify_normal_form(generated_query),
+                "error": (
+                    "Query validation failed: the checker did not accept a query for this "
+                    "question. Please rephrase it, or check that the data you ask about exists."
+                ),
                 "llm_used": llm_used,
                 "confidence": confidence_score
             }

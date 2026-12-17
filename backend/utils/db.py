@@ -12,7 +12,9 @@ def get_mongo_client() -> MongoClient:
     global _client
     if _client is None:
         mongo_uri = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-        _client = MongoClient(mongo_uri, serverSelectionTimeoutMS=5000)
+        # tz_aware: return UTC datetimes with their timezone, so the browser does not
+        # read them as local time (a new chat showed "5h ago" in India).
+        _client = MongoClient(mongo_uri, serverSelectionTimeoutMS=5000, tz_aware=True)
     return _client
 
 

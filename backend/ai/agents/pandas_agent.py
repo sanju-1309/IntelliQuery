@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ai.agents.base import BaseAgent
+from utils.tabular import read_table
 
 logger = logging.getLogger(__name__)
 
@@ -89,12 +90,7 @@ class PandasAgent(BaseAgent):
         file_path = details.get("path", "")
         filename = details.get("filename", "")
         
-        if file_path.endswith('.csv') or filename.endswith('.csv'):
-            return pd.read_csv(file_path)
-        elif file_path.endswith(('.xlsx', '.xls')) or filename.endswith(('.xlsx', '.xls')):
-            return pd.read_excel(file_path)
-        else:
-            raise ValueError(f"Unsupported file format: {file_path}")
+        return read_table(file_path or filename)
     
     async def get_schema_context(self, datasource: Dict[str, Any]) -> str:
         """
