@@ -12,6 +12,7 @@ import { authAPI } from "./utils/api";
 // Components
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 // Pages
 import Home from "./pages/Home";
@@ -24,7 +25,7 @@ import DataSourceSetup from "./pages/DataSourceSetup";
 import QueryPage from "./pages/QueryPage";
 import NotFound from "./pages/NotFound";
 
-function AppContent({ isAuthenticated, handleLogin, handleLogout, loading }) {
+function AppContent({ isAuthenticated, handleLogin, handleLogout }) {
   const location = useLocation();
   const hideFooter =
     location.pathname.includes("/datasource/") &&
@@ -33,18 +34,6 @@ function AppContent({ isAuthenticated, handleLogin, handleLogout, loading }) {
     location.pathname.includes("/datasource/") &&
     location.pathname.includes("/query");
 
-  // Protected Route wrapper
-  const ProtectedRoute = ({ children }) => {
-    if (loading) {
-      return (
-        <div className="min-h-screen bg-black flex items-center justify-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-yellow-500"></div>
-        </div>
-      );
-    }
-    return isAuthenticated ? children : <Navigate to="/login" />;
-  };
-
   return (
     <div className="flex flex-col min-h-screen bg-black">
       {!hideNavbar && (
@@ -52,15 +41,15 @@ function AppContent({ isAuthenticated, handleLogin, handleLogout, loading }) {
       )}
       <main className="flex-grow">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home isAuthenticated={isAuthenticated} />} />
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Register onLogin={handleLogin} />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
                 <Dashboard />
               </ProtectedRoute>
             }
@@ -68,7 +57,7 @@ function AppContent({ isAuthenticated, handleLogin, handleLogout, loading }) {
           <Route
             path="/datasource/:type/setup"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
                 <DataSourceSetup />
               </ProtectedRoute>
             }
@@ -76,7 +65,7 @@ function AppContent({ isAuthenticated, handleLogin, handleLogout, loading }) {
           <Route
             path="/datasource/:type/query"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
                 <QueryPage />
               </ProtectedRoute>
             }
@@ -103,7 +92,7 @@ function App() {
           // Update localStorage with current user data
           localStorage.setItem("user", JSON.stringify(response.data));
         }
-      } catch (error) {
+      } catch {
         // Not authenticated or cookie expired
         setIsAuthenticated(false);
         localStorage.removeItem("user");
@@ -115,14 +104,14 @@ function App() {
     checkAuth();
   }, []);
 
-  const handleLogin = (userData) => {
+  const handleLogin = () => {
     setIsAuthenticated(true);
   };
 
   const handleLogout = async () => {
     try {
       await authAPI.logout();
-    } catch (error) {
+    } catch {
       // Ignore errors during logout
     } finally {
       localStorage.removeItem("user");
@@ -144,7 +133,6 @@ function App() {
         isAuthenticated={isAuthenticated}
         handleLogin={handleLogin}
         handleLogout={handleLogout}
-        loading={loading}
       />
     </Router>
   );

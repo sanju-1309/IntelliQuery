@@ -5,7 +5,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import Card from "../components/Card";
 
-const Register = () => {
+const Register = ({ onLogin }) => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     username: "",
@@ -46,8 +46,8 @@ const Register = () => {
 
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters";
     }
 
     if (!formData.confirmPassword) {
@@ -57,6 +57,28 @@ const Register = () => {
     }
 
     return newErrors;
+  };
+
+  // Sign the new user in through the normal login endpoint (it sets the session
+  // cookie) and go to Home. The account already exists at this point, so if the
+  // sign-in fails, send them to Login instead of reporting a failed registration.
+  const loginAfterRegister = async () => {
+    try {
+      const response = await authAPI.login({
+        email: formData.email,
+        password: formData.password,
+        remember_me: false,
+      });
+      localStorage.setItem("user", JSON.stringify(response.data));
+      onLogin(response.data);
+      navigate("/", { replace: true });
+      // The form is usually scrolled down, so start Home from the top
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } catch {
+      navigate("/login", {
+        state: { message: "Registration successful! Please login." },
+      });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -79,10 +101,7 @@ const Register = () => {
       });
 
       if (response.status === 200 || response.status === 201) {
-        // Redirect to login page after successful registration
-        navigate("/login", {
-          state: { message: "Registration successful! Please login." },
-        });
+        await loginAfterRegister();
       }
     } catch (error) {
       const msg =

@@ -1,82 +1,56 @@
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
 
-const Home = () => {
+const Home = ({ isAuthenticated }) => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("user");
-      if (raw) setUser(JSON.parse(raw));
-    } catch (e) {
-      setUser(null);
-    }
-  }, []);
-
   return (
     <div className="min-h-screen bg-black">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-4 overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-yellow-600/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-yellow-600/10 rounded-full blur-3xl"></div>
-        </div>
+      <section className="relative pt-32 pb-16 px-4 overflow-hidden">
+        {/* Background glow: radial gradients fade out by themselves, so there are no cut-off edges */}
+        <div className="absolute inset-0 pointer-events-none animate-pulse bg-[radial-gradient(ellipse_35%_45%_at_15%_35%,rgba(202,138,4,0.16),transparent_70%)]"></div>
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_40%_48%_at_85%_52%,rgba(202,138,4,0.12),transparent_70%)]"></div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 bg-clip-text text-transparent leading-tight">
-              Voice-Driven Analytics
-              <br />
-              <span className="text-4xl md:text-6xl">Made Simple</span>
-            </h1>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+          <h1 className="text-5xl md:text-7xl font-bold mb-8 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 bg-clip-text text-transparent">
+            <span className="block leading-tight">Voice-Driven Analytics</span>
+            <span className="block mt-3 text-4xl md:text-6xl leading-tight">
+              Made Simple
+            </span>
+          </h1>
 
-            <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
-              Query SQL and spreadsheet datasets using natural language.
-              <span className="text-yellow-400 inline-block">
-                {" "}
-                No code required.
-              </span>
-            </p>
+          <p className="text-xl leading-relaxed text-gray-300 mb-10 max-w-3xl mx-auto">
+            Query SQL and spreadsheet datasets using natural language.{" "}
+            <span className="text-yellow-400 inline-block">
+              No code required.
+            </span>
+          </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {!user ? (
-                <>
-                  <Button
-                    onClick={() => navigate("/register")}
-                    className="text-lg px-8 py-4"
-                  >
-                    Get Started Free
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button
-                    onClick={() => navigate("/dashboard")}
-                    className="text-lg px-8 py-4"
-                  >
-                    Go to Dashboard
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Animated Background Elements */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-yellow-600/10 rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-600/5 rounded-full blur-3xl"></div>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            {!isAuthenticated ? (
+              <Button
+                onClick={() => navigate("/register")}
+                className="text-lg px-8 py-4"
+              >
+                Get Started Free
+              </Button>
+            ) : (
+              <Button
+                onClick={() => navigate("/dashboard")}
+                className="text-lg px-8 py-4"
+              >
+                Go to Dashboard
+              </Button>
+            )}
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-black to-gray-900">
+      <section className="pt-12 pb-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-black to-gray-900">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-white mb-4">
               Powerful Features for Modern Analytics
             </h2>
