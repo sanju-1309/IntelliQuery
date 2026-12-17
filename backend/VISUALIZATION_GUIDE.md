@@ -242,7 +242,7 @@ python test_visualization.py
 ```
 
 This tests:
-- ✅ Visualization suggestions with Groq LLM
-- ✅ Chart generation for all types
-- ✅ Customization options
-- ✅ Error handling
+- Visualization suggestions with Groq LLM
+- Chart generation for all types
+- Customization options
+- Error handling

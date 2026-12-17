@@ -42,7 +42,7 @@ async def test_suggestions():
     )
     
     print("\n✓ Success:", suggestions.get("success"))
-    print("\n📊 Recommendations:")
+    print("\nRecommendations:")
     for i, rec in enumerate(suggestions.get("recommendations", []), 1):
         print(f"\n{i}. Chart Type: {rec.get('type')}")
         print(f"   Reason: {rec.get('reason')}")
@@ -51,8 +51,8 @@ async def test_suggestions():
         print(f"   Group by: {rec.get('group_by', 'N/A')}")
         print(f"   Priority: {rec.get('priority')}")
     
-    print("\n💡 Insights:", suggestions.get("data_insights"))
-    print("\n📈 Data Summary:", json.dumps(suggestions.get("data_summary"), indent=2))
+    print("\nInsights:", suggestions.get("data_insights"))
+    print("\nData Summary:", json.dumps(suggestions.get("data_summary"), indent=2))
     
     return suggestions
 
@@ -83,13 +83,13 @@ async def test_chart_generation(chart_type="bar"):
     )
     
     print("\n✓ Success:", chart.get("success"))
-    print("📊 Chart Type:", chart.get("chart_type"))
+    print("Chart Type:", chart.get("chart_type"))
     
     if chart.get("success"):
-        print("✅ Chart data generated successfully!")
+        print("Chart data generated successfully!")
         print(f"   Data size: {len(json.dumps(chart.get('chart_data', {})))} bytes")
     else:
-        print("❌ Error:", chart.get("error"))
+        print("Error:", chart.get("error"))
     
     return chart
 
@@ -123,10 +123,10 @@ async def test_all_chart_types():
                 group_by=group,
                 customization={"title": f"{chart_type.title()} Chart"}
             )
-            status = "✅ PASS" if chart.get("success") else f"❌ FAIL: {chart.get('error')}"
+            status = "PASS" if chart.get("success") else f"FAIL: {chart.get('error')}"
             results[chart_type] = status
         except Exception as e:
-            results[chart_type] = f"❌ ERROR: {str(e)}"
+            results[chart_type] = f"ERROR: {str(e)}"
     
     print("\n" + "=" * 60)
     print("Chart Generation Results:")
@@ -139,7 +139,7 @@ async def test_all_chart_types():
 
 async def main():
     """Run all tests."""
-    print("\n🚀 Starting Visualization Agent Tests\n")
+    print("\nStarting Visualization Agent Tests\n")
     
     try:
         # Test 1: Suggestions
@@ -152,11 +152,11 @@ async def main():
         await test_all_chart_types()
         
         print("\n" + "=" * 60)
-        print("✅ All Tests Completed!")
+        print("All Tests Completed!")
         print("=" * 60)
         
     except Exception as e:
-        print(f"\n❌ Test failed with error: {e}")
+        print(f"\nTest failed with error: {e}")
         import traceback
         traceback.print_exc()
 

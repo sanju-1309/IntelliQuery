@@ -4,12 +4,12 @@
 Google-style autocomplete for natural language database queries. Provides real-time, intelligent suggestions as users type, powered by Groq LLM with smart caching for blazing-fast performance.
 
 ## Features
-✅ **Sub-second response** (<500ms average)  
-✅ **Context-aware** suggestions based on datasource schema  
-✅ **Intelligent caching** with 5-minute TTL and LRU eviction  
-✅ **Fallback mode** when LLM is unavailable  
-✅ **Smart keyword detection** for common query patterns  
-✅ **Schema-aware** - knows your tables, columns, collections  
+- **Sub-second response** (<500ms average)  
+- **Context-aware** suggestions based on datasource schema  
+- **Intelligent caching** with 5-minute TTL and LRU eviction  
+- **Fallback mode** when LLM is unavailable  
+- **Smart keyword detection** for common query patterns  
+- **Schema-aware** - knows your tables, columns, collections  
 
 ---
 
@@ -300,18 +300,18 @@ python test_autocomplete.py
 ```
 
 Tests include:
-- ✅ Fallback suggestions
-- ✅ Cache performance
-- ✅ Groq LLM integration
-- ✅ Benchmark (RPS capacity)
+- Fallback suggestions
+- Cache performance
+- Groq LLM integration
+- Benchmark (RPS capacity)
 
 Expected output:
 ```
-📊 Results (100 iterations):
+Results (100 iterations):
    Average time per request: 0.0015ms
    Requests per second: 666,666
    
-🚀 Can handle ~666,666 concurrent users typing!
+Can handle ~666,666 concurrent users typing!
 ```
 
 ---
@@ -381,8 +381,8 @@ User types: "sh" again (same datasource)
 ## Summary
 
 The autocomplete system provides a **Google-quality search experience** for database queries with:
-- 🚀 **Fast**: Sub-second responses with intelligent caching
-- 🧠 **Smart**: Context-aware suggestions using Groq LLM
-- 💪 **Robust**: Automatic fallbacks and error handling
-- ⚡ **Scalable**: Handles 1000+ concurrent users
-- 🎯 **Accurate**: Schema-aware, relevant suggestions
+- **Fast**: Sub-second responses with intelligent caching
+- **Smart**: Context-aware suggestions using Groq LLM
+- **Robust**: Automatic fallbacks and error handling
+- **Scalable**: Handles 1000+ concurrent users
+- **Accurate**: Schema-aware, relevant suggestions

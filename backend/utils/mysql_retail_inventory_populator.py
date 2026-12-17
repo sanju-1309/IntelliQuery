@@ -80,6 +80,6 @@ for _ in range(NUM_INVENTORY):
 cursor.executemany("INSERT INTO inventory (store_id, product_id, stock_level, last_restock_date) VALUES (%s,%s,%s,%s)", inventory)
 conn.commit()
 
-print("✅ Retail Inventory records generated successfully")
+print("Retail Inventory records generated successfully")
 cursor.close()
 conn.close()

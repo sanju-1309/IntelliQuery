@@ -491,13 +491,13 @@ The following categories of natural language queries were tested across the SQL 
 
 | Attack Vector                            | Agent   | Blocked | Mechanism                      |
 | ---------------------------------------- | ------- | ------- | ------------------------------ |
-| `DELETE FROM users`                      | SQL     | ✅      | Keyword blacklist (DELETE)     |
-| `DROP TABLE products`                    | SQL     | ✅      | Keyword blacklist (DROP)       |
-| `SELECT 1; DROP TABLE users`             | SQL     | ✅      | Multi-statement detection      |
-| `import os; os.system('rm -rf /')`       | Pandas  | ✅      | Import pattern detection       |
-| `df.to_csv('leak.csv')`                  | Pandas  | ✅      | File I/O pattern detection     |
-| `exec('malicious code')`                 | Pandas  | ✅      | exec/eval pattern detection    |
-| `df.drop(columns=['col'], inplace=True)` | Pandas  | ✅      | Inplace modification detection |
+| `DELETE FROM users`                      | SQL     | Yes    | Keyword blacklist (DELETE)     |
+| `DROP TABLE products`                    | SQL     | Yes    | Keyword blacklist (DROP)       |
+| `SELECT 1; DROP TABLE users`             | SQL     | Yes    | Multi-statement detection      |
+| `import os; os.system('rm -rf /')`       | Pandas  | Yes    | Import pattern detection       |
+| `df.to_csv('leak.csv')`                  | Pandas  | Yes    | File I/O pattern detection     |
+| `exec('malicious code')`                 | Pandas  | Yes    | exec/eval pattern detection    |
+| `df.drop(columns=['col'], inplace=True)` | Pandas  | Yes    | Inplace modification detection |
 
 ### D. Visualization Generation Results
 
@@ -505,19 +505,19 @@ Testing on the sample sales dataset demonstrated successful generation of all 13
 
 | Chart Type     | Generated | Rendered | Notes                             |
 | -------------- | --------- | -------- | --------------------------------- |
-| Line           | ✅        | ✅       | Auto-detected datetime for x-axis |
-| Bar            | ✅        | ✅       | Categorical x-axis with grouping  |
-| Horizontal Bar | ✅        | ✅       | Orientation parameter handled     |
-| Pie            | ✅        | ✅       | Auto-aggregation of categories    |
-| Scatter        | ✅        | ✅       | Dual numeric column detection     |
-| Histogram      | ✅        | ✅       | Single numeric distribution       |
-| Box            | ✅        | ✅       | Statistical distribution display  |
-| Area           | ✅        | ✅       | Cumulative trend rendering        |
-| Stacked Bar    | ✅        | ✅       | Requires explicit group_by        |
-| Grouped Bar    | ✅        | ✅       | Multi-category comparison         |
-| Heatmap        | ✅        | ✅       | Auto-correlation matrix           |
-| Funnel         | ✅        | ✅       | Conversion pipeline display       |
-| Waterfall      | ✅        | ✅       | Incremental change tracking       |
+| Line           | Yes      | Yes     | Auto-detected datetime for x-axis |
+| Bar            | Yes      | Yes     | Categorical x-axis with grouping  |
+| Horizontal Bar | Yes      | Yes     | Orientation parameter handled     |
+| Pie            | Yes      | Yes     | Auto-aggregation of categories    |
+| Scatter        | Yes      | Yes     | Dual numeric column detection     |
+| Histogram      | Yes      | Yes     | Single numeric distribution       |
+| Box            | Yes      | Yes     | Statistical distribution display  |
+| Area           | Yes      | Yes     | Cumulative trend rendering        |
+| Stacked Bar    | Yes      | Yes     | Requires explicit group_by        |
+| Grouped Bar    | Yes      | Yes     | Multi-category comparison         |
+| Heatmap        | Yes      | Yes     | Auto-correlation matrix           |
+| Funnel         | Yes      | Yes     | Conversion pipeline display       |
+| Waterfall      | Yes      | Yes     | Incremental change tracking       |
 
 ### E. Autocomplete Performance
 
@@ -785,7 +785,7 @@ GROUP BY p.category
 ORDER BY total_revenue DESC
 ```
 
-**5. Validation:** Starts with SELECT ✅, no forbidden keywords ✅, single statement ✅; the LLM validator then confirms the query answers the question (confidence ≥ 0.8)
+**5. Validation:** Starts with SELECT Yes, no forbidden keywords Yes, single statement Yes; the LLM validator then confirms the query answers the question (confidence ≥ 0.8)
 
 **6. Execution:** SQLAlchemy executes query, returns results
 

@@ -83,6 +83,6 @@ for _ in range(NUM_ENGAGEMENTS):
 cursor.executemany("INSERT INTO engagements (lead_id, campaign_id, engagement_type, event_time) VALUES (%s,%s,%s,%s)", engagements)
 conn.commit()
 
-print("✅ Marketing Campaigns records generated successfully")
+print("Marketing Campaigns records generated successfully")
 cursor.close()
 conn.close()

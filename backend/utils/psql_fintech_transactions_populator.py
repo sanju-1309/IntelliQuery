@@ -59,6 +59,6 @@ for _ in range(NUM_TRANSACTIONS):
 cursor.executemany("INSERT INTO transactions (account_id, transaction_type, amount, transaction_date) VALUES (%s,%s,%s,%s)", txns)
 conn.commit()
 
-print("✅ Fintech Transactions records generated successfully")
+print("Fintech Transactions records generated successfully")
 cursor.close()
 conn.close()

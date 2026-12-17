@@ -71,6 +71,6 @@ for _ in range(NUM_PAYMENTS):
 cursor.executemany("INSERT INTO payments (subscription_id, amount, payment_date, status) VALUES (%s,%s,%s,%s)", paymts)
 conn.commit()
 
-print("✅ SaaS Subscriptions records generated successfully")
+print("SaaS Subscriptions records generated successfully")
 cursor.close()
 conn.close()

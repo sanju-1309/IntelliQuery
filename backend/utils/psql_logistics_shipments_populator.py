@@ -81,6 +81,6 @@ for _ in range(NUM_SHIPMENTS):
 cursor.executemany("INSERT INTO shipments (warehouse_id, vehicle_id, route_id, shipment_date, status) VALUES (%s,%s,%s,%s,%s)", shipments)
 conn.commit()
 
-print("✅ Logistics Shipments records generated successfully")
+print("Logistics Shipments records generated successfully")
 cursor.close()
 conn.close()

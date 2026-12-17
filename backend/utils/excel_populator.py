@@ -129,30 +129,30 @@ def display_statistics(df: pd.DataFrame):
     print("DATA STATISTICS")
     print("=" * 60)
     
-    print(f"\n📊 Dataset Overview:")
+    print(f"\nDataset Overview:")
     print(f"  Total Records: {len(df)}")
     print(f"  Columns: {len(df.columns)}")
     print(f"  Date Range: {df['transaction_date'].min()} to {df['transaction_date'].max()}")
     
-    print(f"\n💰 Financial Summary:")
+    print(f"\nFinancial Summary:")
     print(f"  Total Revenue: ${df[df['order_status'] == 'Completed']['total_amount'].sum():,.2f}")
     print(f"  Average Order Value: ${df['total_amount'].mean():.2f}")
     print(f"  Median Order Value: ${df['total_amount'].median():.2f}")
     print(f"  Total Discount Given: ${df['discount_amount'].sum():,.2f}")
     
-    print(f"\n📦 Product Category Distribution:")
+    print(f"\nProduct Category Distribution:")
     category_counts = df['product_category'].value_counts()
     for category, count in category_counts.items():
         percentage = (count / len(df)) * 100
         print(f"  {category}: {count} ({percentage:.1f}%)")
     
-    print(f"\n🌍 Regional Distribution:")
+    print(f"\nRegional Distribution:")
     region_counts = df['region'].value_counts()
     for region, count in region_counts.items():
         revenue = df[df['region'] == region]['total_amount'].sum()
         print(f"  {region}: {count} transactions - ${revenue:,.2f} revenue")
     
-    print(f"\n👥 Customer Segment Analysis:")
+    print(f"\nCustomer Segment Analysis:")
     segment_stats = df.groupby('customer_segment').agg({
         'total_amount': ['sum', 'mean', 'count']
     }).round(2)
@@ -163,7 +163,7 @@ def display_statistics(df: pd.DataFrame):
         count = len(segment_data)
         print(f"  {segment}: {count} orders, ${total_rev:,.2f} total, ${avg_order:.2f} avg")
     
-    print(f"\n📈 Order Status Breakdown:")
+    print(f"\nOrder Status Breakdown:")
     status_stats = df.groupby('order_status').agg({
         'total_amount': ['sum', 'count']
     })
@@ -174,13 +174,13 @@ def display_statistics(df: pd.DataFrame):
         percentage = (count / len(df)) * 100
         print(f"  {status}: {count} ({percentage:.1f}%) - ${revenue:,.2f}")
     
-    print(f"\n💳 Payment Method Distribution:")
+    print(f"\nPayment Method Distribution:")
     payment_counts = df['payment_method'].value_counts()
     for method, count in payment_counts.items():
         percentage = (count / len(df)) * 100
         print(f"  {method}: {count} ({percentage:.1f}%)")
     
-    print(f"\n🔝 Top 5 Products by Revenue:")
+    print(f"\nTop 5 Products by Revenue:")
     product_revenue = df[df['order_status'] == 'Completed'].groupby('product_name')['total_amount'].sum().sort_values(ascending=False).head(5)
     for i, (product, revenue) in enumerate(product_revenue.items(), 1):
         print(f"  {i}. {product}: ${revenue:,.2f}")
@@ -225,15 +225,15 @@ def populate_excel():
         print("\n" + "=" * 60)
         print("DATA POPULATION COMPLETE!")
         print("=" * 60)
-        print(f"\n✅ CSV file ready at: {output_path}")
-        print(f"✅ Total records: {len(df)}")
-        print(f"✅ Ready for Pandas agent queries!")
+        print(f"\nCSV file ready at: {output_path}")
+        print(f"Total records: {len(df)}")
+        print(f"Ready for Pandas agent queries!")
         print("=" * 60)
         
         return output_path
         
     except Exception as e:
-        print(f"\n❌ Error: {e}")
+        print(f"\nError: {e}")
         raise
 
 

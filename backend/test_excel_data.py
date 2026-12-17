@@ -16,8 +16,8 @@ def test_file_exists():
     file_path = os.path.join(DATA_DIR, DATA_FILE)
     
     if not os.path.exists(file_path):
-        print(f"❌ File not found: {file_path}")
-        print("⚠️  Please run excel_populator.py first!")
+        print(f"File not found: {file_path}")
+        print("Please run excel_populator.py first!")
         return None
     
     print(f"✓ File found: {file_path}")
@@ -32,7 +32,7 @@ def load_and_verify_data(file_path: str) -> pd.DataFrame:
         print(f"  Shape: {df.shape[0]} rows × {df.shape[1]} columns")
         return df
     except Exception as e:
-        print(f"❌ Error loading file: {e}")
+        print(f"Error loading file: {e}")
         return None
 
 
@@ -42,13 +42,13 @@ def display_sample_data(df: pd.DataFrame):
     print("SAMPLE DATA")
     print("=" * 60)
     
-    print("\n📝 First 3 Records:")
+    print("\nFirst 3 Records:")
     print(df.head(3).to_string())
     
-    print("\n\n📊 Data Types:")
+    print("\n\nData Types:")
     print(df.dtypes)
     
-    print("\n\n📈 Basic Statistics:")
+    print("\n\nBasic Statistics:")
     print(df.describe())
 
 
@@ -60,13 +60,13 @@ def run_sample_queries(df: pd.DataFrame):
     print("=" * 60)
     
     # Query 1: Total revenue by category
-    print("\n1️⃣  Total Revenue by Category:")
+    print("\n1. Total Revenue by Category:")
     category_revenue = df[df['order_status'] == 'Completed'].groupby('product_category')['total_amount'].sum().sort_values(ascending=False)
     for category, revenue in category_revenue.items():
         print(f"   {category}: ${revenue:,.2f}")
     
     # Query 2: Monthly revenue trend
-    print("\n2️⃣  Monthly Revenue Trend (Last 6 Months):")
+    print("\n2. Monthly Revenue Trend (Last 6 Months):")
     df['transaction_date'] = pd.to_datetime(df['transaction_date'])
     df_completed = df[df['order_status'] == 'Completed'].copy()
     df_completed['month'] = df_completed['transaction_date'].dt.to_period('M')
@@ -75,7 +75,7 @@ def run_sample_queries(df: pd.DataFrame):
         print(f"   {month}: ${revenue:,.2f}")
     
     # Query 3: Top 10 customers by spending
-    print("\n3️⃣  Top 10 Customers by Total Spending:")
+    print("\n3. Top 10 Customers by Total Spending:")
     top_customers = df[df['order_status'] == 'Completed'].groupby('customer_name').agg({
         'total_amount': 'sum',
         'transaction_id': 'count'
@@ -85,14 +85,14 @@ def run_sample_queries(df: pd.DataFrame):
         print(f"   {i}. {customer}: ${row['Total Spent']:,.2f} ({row['Orders']} orders)")
     
     # Query 4: Average order value by region
-    print("\n4️⃣  Average Order Value by Region:")
+    print("\n4. Average Order Value by Region:")
     region_avg = df.groupby('region')['total_amount'].agg(['mean', 'count']).sort_values('mean', ascending=False)
     region_avg.columns = ['Avg Order Value', 'Total Orders']
     for region, row in region_avg.iterrows():
         print(f"   {region}: ${row['Avg Order Value']:.2f} ({row['Total Orders']} orders)")
     
     # Query 5: Discount analysis
-    print("\n5️⃣  Discount Impact Analysis:")
+    print("\n5. Discount Impact Analysis:")
     df_with_discount = df[df['discount_percent'] > 0]
     df_no_discount = df[df['discount_percent'] == 0]
     print(f"   Orders with Discount: {len(df_with_discount)} ({len(df_with_discount)/len(df)*100:.1f}%)")
@@ -101,7 +101,7 @@ def run_sample_queries(df: pd.DataFrame):
     print(f"   Total Discount Amount: ${df['discount_amount'].sum():,.2f}")
     
     # Query 6: Product performance
-    print("\n6️⃣  Product Performance Analysis:")
+    print("\n6. Product Performance Analysis:")
     product_stats = df[df['order_status'] == 'Completed'].groupby('product_name').agg({
         'total_amount': 'sum',
         'quantity': 'sum',
@@ -114,7 +114,7 @@ def run_sample_queries(df: pd.DataFrame):
         print(f"      Revenue: ${row['Revenue']:,.2f} | Units: {row['Units Sold']} | Orders: {row['Transactions']}")
     
     # Query 7: Customer segment profitability
-    print("\n7️⃣  Customer Segment Profitability:")
+    print("\n7. Customer Segment Profitability:")
     segment_stats = df[df['order_status'] == 'Completed'].groupby('customer_segment').agg({
         'total_amount': ['sum', 'mean', 'count']
     }).round(2)
@@ -124,7 +124,7 @@ def run_sample_queries(df: pd.DataFrame):
         print(f"   {segment}: ${row['Total Revenue']:,.2f} | Avg: ${row['Avg Order']:.2f} | Orders: {int(row['Order Count'])}")
     
     # Query 8: Payment method preferences
-    print("\n8️⃣  Payment Method Analysis:")
+    print("\n8. Payment Method Analysis:")
     payment_stats = df.groupby('payment_method').agg({
         'transaction_id': 'count',
         'total_amount': 'sum'
@@ -135,7 +135,7 @@ def run_sample_queries(df: pd.DataFrame):
         print(f"   {method}: {row['Transactions']} ({percentage:.1f}%) - ${row['Total Value']:,.2f}")
     
     # Query 9: High-value transactions
-    print("\n9️⃣  High-Value Transaction Analysis:")
+    print("\n9. High-Value Transaction Analysis:")
     high_value_threshold = df['total_amount'].quantile(0.95)
     high_value_orders = df[df['total_amount'] >= high_value_threshold]
     print(f"   Threshold (95th percentile): ${high_value_threshold:.2f}")
@@ -143,7 +143,7 @@ def run_sample_queries(df: pd.DataFrame):
     print(f"   Total value: ${high_value_orders['total_amount'].sum():,.2f}")
     
     # Query 10: Cancellation analysis
-    print("\n🔟 Order Status & Cancellation Analysis:")
+    print("\nOrder Status & Cancellation Analysis:")
     status_stats = df.groupby('order_status').agg({
         'transaction_id': 'count',
         'total_amount': 'sum'
@@ -180,10 +180,10 @@ def main():
     run_sample_queries(df)
     
     print("\n" + "=" * 60)
-    print("✅ All tests completed successfully!")
+    print("All tests completed successfully!")
     print("=" * 60)
-    print(f"\n📁 Your CSV file is ready at: {file_path}")
-    print("🚀 Ready for Voxalize Pandas agent queries!")
+    print(f"\nYour CSV file is ready at: {file_path}")
+    print("Ready for Voxalize Pandas agent queries!")
     print("\nExample queries you can try:")
     print("  • 'What is the total revenue by category?'")
     print("  • 'Show me the top 5 customers by spending'")
