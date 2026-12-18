@@ -9,6 +9,7 @@ const Input = ({
   required = false,
   disabled = false,
   icon,
+  hint,
 }) => {
   return (
     <div className="mb-4">
@@ -41,7 +42,11 @@ const Input = ({
           `}
         />
       </div>
-      {error && <p className="mt-1 text-sm text-red-400">{error}</p>}
+      {error ? (
+        <p className="mt-1 text-sm text-red-400">{error}</p>
+      ) : (
+        hint && <p className="mt-1 text-sm text-gray-400">{hint}</p>
+      )}
     </div>
   );
 };

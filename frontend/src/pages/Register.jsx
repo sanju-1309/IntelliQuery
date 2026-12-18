@@ -197,7 +197,8 @@ const Register = ({ onLogin }) => {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              placeholder="Enter your password"
+              placeholder="Minimum 8 characters"
+              hint="Password must be at least 8 characters long."
               error={errors.password}
               required
               icon={
